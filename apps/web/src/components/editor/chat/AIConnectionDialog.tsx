@@ -364,7 +364,8 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
                   )}
                 </div>
                 <p className="text-[11px] text-fg-muted">
-                  {t("Saved in this browser. Add your app origin (e.g. http://localhost:5173) as an Authorized Redirect URI in Google Cloud Console.")}
+                  {t("Add this exact URL to Authorized JavaScript origins & Authorized redirect URIs in Google Cloud Console:")}{" "}
+                  <code className="select-all text-fg">{typeof window !== "undefined" ? window.location.origin : "http://localhost:5173"}</code>
                 </p>
               </div>
             )}

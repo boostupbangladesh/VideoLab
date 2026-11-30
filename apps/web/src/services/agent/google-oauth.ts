@@ -79,7 +79,7 @@ export async function signInWithGoogleOAuth(clientId?: string): Promise<GoogleOA
   }
 
   const state = crypto.randomUUID();
-  const redirectUri = window.location.origin + "/";
+  const redirectUri = window.location.origin;
   const authUrl = new URL(GOOGLE_AUTH_URL);
   authUrl.searchParams.set("client_id", resolvedId);
   authUrl.searchParams.set("redirect_uri", redirectUri);
