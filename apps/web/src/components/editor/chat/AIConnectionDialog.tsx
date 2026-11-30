@@ -136,7 +136,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
   const [testing, setTesting] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [googleClientId, setGoogleClientId] = useState(() => getGoogleOAuthClientId());
-  const [showOAuthSetup, setShowOAuthSetup] = useState(false);
+  const [showOAuthSetup, setShowOAuthSetup] = useState(() => !getGoogleOAuthClientId());
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -222,6 +222,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
           : "Signed in with Google · ready to connect",
       });
     } catch (e) {
+      setShowOAuthSetup(true);
       setResult({
         ok: false,
         text: e instanceof Error ? e.message : "Google sign-in failed.",
@@ -312,33 +313,56 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
                   {t("Sign out")}
                 </Button>
               ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={signingIn}
-                  onClick={() => void handleGoogleSignIn()}
-                >
-                  {signingIn ? (
-                    <Loader2 size={14} className="animate-spin mr-1.5" />
-                  ) : (
-                    <span className="mr-1.5 font-bold text-[#5B8DEF]">G</span>
-                  )}
-                  {t("Sign in with Google")}
-                </Button>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowOAuthSetup((v) => !v)}
+                  >
+                    {showOAuthSetup ? t("Hide ID") : t("Edit Client ID")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={signingIn}
+                    onClick={() => void handleGoogleSignIn()}
+                  >
+                    {signingIn ? (
+                      <Loader2 size={14} className="animate-spin mr-1.5" />
+                    ) : (
+                      <span className="mr-1.5 font-bold text-[#5B8DEF]">G</span>
+                    )}
+                    {t("Sign in with Google")}
+                  </Button>
+                </div>
               )}
             </div>
-            {(showOAuthSetup || !googleClientId) && !draft.accountEmail && (
+            {showOAuthSetup && !draft.accountEmail && (
               <div className="pt-1 space-y-1">
-                <Input
-                  aria-label={t("Google OAuth Client ID")}
-                  value={googleClientId}
-                  onChange={(e) => {
-                    setGoogleClientId(e.target.value);
-                    saveGoogleOAuthClientId(e.target.value);
-                  }}
-                  placeholder={t("Paste Google OAuth Web Client ID (e.g. 123...apps.googleusercontent.com)")}
-                  spellCheck={false}
-                />
+                <div className="flex gap-1.5">
+                  <Input
+                    aria-label={t("Google OAuth Client ID")}
+                    value={googleClientId}
+                    onChange={(e) => {
+                      setGoogleClientId(e.target.value);
+                      saveGoogleOAuthClientId(e.target.value);
+                    }}
+                    placeholder={t("Paste Google OAuth Web Client ID (e.g. 123...apps.googleusercontent.com)")}
+                    spellCheck={false}
+                  />
+                  {googleClientId && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setGoogleClientId("");
+                        saveGoogleOAuthClientId("");
+                      }}
+                    >
+                      {t("Clear")}
+                    </Button>
+                  )}
+                </div>
                 <p className="text-[11px] text-fg-muted">
                   {t("Saved in this browser. Add your app origin (e.g. http://localhost:5173) as an Authorized Redirect URI in Google Cloud Console.")}
                 </p>
