@@ -1,0 +1,20 @@
+name = "videolab"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = "dist"
+
+# Cloudflare Pages configuration for VideoLab video editor
+# This app requires special headers for SharedArrayBuffer (used by FFmpeg.wasm)
+# Custom domains:
+# - app.videolab.app opens the standard video editor flow
+# - motion.videolab.app currently falls back to the standard editor while
+#   Motion Creator is disabled in the web app feature configuration
+
+[env.production]
+name = "videolab"
+
+[[env.production.services]]
+binding = "SHARE_SERVICE"
+service = "videolab-cloud"
+
+[env.preview]
+name = "videolab-preview"

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@videolab/core": ["../core/src/index.ts"],
+      "@videolab/core/*": ["../core/src/*"],
+      "@videolab/agent": ["./src/index.ts"],
+      "@videolab/agent/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

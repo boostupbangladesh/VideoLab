@@ -1,0 +1,52 @@
+{
+  "name": "videolab-cloud",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-01-01",
+  "routes": [
+    {
+      "pattern": "api.videolab.app",
+      "custom_domain": true
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "r2_buckets": [
+    {
+      "binding": "TEMPLATES_BUCKET",
+      "bucket_name": "videolab-templates"
+    },
+    {
+      "binding": "SHARES_BUCKET",
+      "bucket_name": "videolab-shares"
+    },
+    {
+      "binding": "ASSETS_BUCKET",
+      "bucket_name": "videolab-assets"
+    },
+    {
+      "binding": "CRASHES_BUCKET",
+      "bucket_name": "videolab-crashes"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COLLAB_ROOMS",
+        "class_name": "ProjectRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-collab-rooms",
+      "new_sqlite_classes": ["ProjectRoom"]
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

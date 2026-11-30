@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "default",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "tailwind.config.js",
+    "css": "src/index.css",
+    "baseColor": "neutral"
+  },
+  "aliases": {
+    "components": "@/components",
+    "ui": "@videolab/ui/components",
+    "utils": "@videolab/ui/lib/utils",
+    "hooks": "@videolab/ui/hooks",
+    "lib": "@videolab/ui/lib"
+  }
+}

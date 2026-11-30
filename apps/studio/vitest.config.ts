@@ -1,0 +1,21 @@
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+import path from "path";
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      "@videolab/core": path.resolve(__dirname, "../../packages/core/src"),
+      "@videolab/fxpkg": path.resolve(__dirname, "../../packages/fxpkg/src"),
+      "@videolab/ui": path.resolve(__dirname, "../../packages/ui/src"),
+    },
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./src/test/setup.ts"],
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+  },
+});
