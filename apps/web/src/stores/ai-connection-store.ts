@@ -17,6 +17,7 @@ interface AIConnectionFields {
   baseUrl: string;
   model: string;
   apiKey: string;
+  accountEmail?: string;
 }
 
 interface AIConnectionState extends AIConnectionFields {

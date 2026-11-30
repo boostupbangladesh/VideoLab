@@ -23,11 +23,18 @@ export const OPENAI_MODELS: readonly AIModelOption[] = [
   { id: "gpt-4o", label: "GPT-4o", recommended: true },
 ];
 
+export const GEMINI_MODELS: readonly AIModelOption[] = [
+  { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash", recommended: true },
+  { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
+  { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+];
+
 /** Ids this app used as defaults before; kept so saved connections still get a friendly label. */
 export const LEGACY_ANTHROPIC_MODEL_IDS: readonly string[] = ["claude-sonnet-4-5"];
 
 export const ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-5-5";
 export const OPENAI_DEFAULT_MODEL = "gpt-4o";
+export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
 
 export const AI_PROVIDER_DEFAULTS: Record<AIProviderKind, { baseUrl: string; model: string }> = {
   openai: { baseUrl: "https://api.openai.com/v1", model: OPENAI_DEFAULT_MODEL },
@@ -117,10 +124,10 @@ export const AI_PROVIDER_CHOICES: readonly AIProviderChoice[] = [
     subtitle: "Gemini models",
     provider: "compatible",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "",
+    model: GEMINI_DEFAULT_MODEL,
     keyRequired: true,
     keyUrl: "https://aistudio.google.com/apikey",
-    models: [],
+    models: GEMINI_MODELS,
   },
   {
     id: "openrouter",
@@ -159,5 +166,7 @@ export function knownModelLabel(provider: AIProviderKind, id: string): string | 
     if (LEGACY_ANTHROPIC_MODEL_IDS.includes(model)) return "Claude Sonnet";
   }
   if (provider === "openai" && model === OPENAI_DEFAULT_MODEL) return "GPT-4o";
+  const geminiHit = GEMINI_MODELS.find((m) => m.id === model);
+  if (geminiHit) return geminiHit.label;
   return null;
 }

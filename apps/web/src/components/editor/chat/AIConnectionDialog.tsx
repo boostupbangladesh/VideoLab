@@ -40,6 +40,15 @@ import {
   makeDirectBYOKClient,
   validateAIEndpoint,
 } from "../../../services/agent/direct-llm-transport";
+import {
+  GEMINI_DEFAULT_MODEL,
+  GEMINI_MODELS,
+} from "../../../services/ai-models";
+import {
+  getGoogleOAuthClientId,
+  saveGoogleOAuthClientId,
+  signInWithGoogleOAuth,
+} from "../../../services/agent/google-oauth";
 import { useT } from "@videolab/i18n/react";
 
 const providers = [
@@ -67,7 +76,7 @@ const providers = [
     color: "#5B8DEF",
     provider: "compatible",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "",
+    model: GEMINI_DEFAULT_MODEL,
   },
   {
     id: "openrouter",
@@ -116,6 +125,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
     apiKey: connection.apiKey,
     baseUrl: connection.baseUrl,
     model: connection.model,
+    accountEmail: connection.accountEmail ?? "",
   });
   const [selected, setSelected] = useState(
     () =>
@@ -124,6 +134,9 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
   );
   const [reveal, setReveal] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState(() => getGoogleOAuthClientId());
+  const [showOAuthSetup, setShowOAuthSetup] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -176,6 +189,45 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         });
     } finally {
       if (!ac.signal.aborted) setTesting(false);
+    }
+  };
+  const handleGoogleSignIn = async () => {
+    const id = googleClientId.trim();
+    if (!id) {
+      setShowOAuthSetup(true);
+      setResult({
+        ok: false,
+        text: t("Enter your Google OAuth Client ID below to enable 1-click Google sign-in."),
+      });
+      return;
+    }
+    saveGoogleOAuthClientId(id);
+    setSigningIn(true);
+    setResult(null);
+    try {
+      const oauth = await signInWithGoogleOAuth(id);
+      const nextModel = draft.model.trim() || GEMINI_DEFAULT_MODEL;
+      update({
+        provider: "compatible",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+        apiKey: oauth.accessToken,
+        model: nextModel,
+        accountEmail: oauth.email || "Google Account",
+      });
+      setShowOAuthSetup(false);
+      setResult({
+        ok: true,
+        text: oauth.email
+          ? `Signed in as ${oauth.email} · ready to connect`
+          : "Signed in with Google · ready to connect",
+      });
+    } catch (e) {
+      setResult({
+        ok: false,
+        text: e instanceof Error ? e.message : "Google sign-in failed.",
+      });
+    } finally {
+      setSigningIn(false);
     }
   };
   return (
@@ -240,8 +292,62 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <div className="workspace-ai-credentials">
+        {selected === "google" && (
+          <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs">
+                <strong className="block text-fg">{t("Sign in with Google (No API key needed)")}</strong>
+                <span className="text-fg-muted">
+                  {draft.accountEmail
+                    ? `${t("Connected")}: ${draft.accountEmail}`
+                    : t("Use your Google account directly via OAuth 2.0")}
+                </span>
+              </div>
+              {draft.accountEmail ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => update({ apiKey: "", accountEmail: "" })}
+                >
+                  {t("Sign out")}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={signingIn}
+                  onClick={() => void handleGoogleSignIn()}
+                >
+                  {signingIn ? (
+                    <Loader2 size={14} className="animate-spin mr-1.5" />
+                  ) : (
+                    <span className="mr-1.5 font-bold text-[#5B8DEF]">G</span>
+                  )}
+                  {t("Sign in with Google")}
+                </Button>
+              )}
+            </div>
+            {(showOAuthSetup || !googleClientId) && !draft.accountEmail && (
+              <div className="pt-1 space-y-1">
+                <Input
+                  aria-label={t("Google OAuth Client ID")}
+                  value={googleClientId}
+                  onChange={(e) => {
+                    setGoogleClientId(e.target.value);
+                    saveGoogleOAuthClientId(e.target.value);
+                  }}
+                  placeholder={t("Paste Google OAuth Web Client ID (e.g. 123...apps.googleusercontent.com)")}
+                  spellCheck={false}
+                />
+                <p className="text-[11px] text-fg-muted">
+                  {t("Saved in this browser. Add your app origin (e.g. http://localhost:5173) as an Authorized Redirect URI in Google Cloud Console.")}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         <label>
-          {t("API key")}
+          {selected === "google" ? t("Or enter API key") : t("API key")}
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Input
@@ -316,6 +422,12 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
                   onClick={() => { update({ model: AI_PROVIDER_DEFAULTS[draft.provider].model }); setModelOpen(false); }}>
                   {aiModelLabel(draft.provider, AI_PROVIDER_DEFAULTS[draft.provider].model)}
                 </Button>}
+                {selected === "google" && GEMINI_MODELS.map((m) => (
+                  <Button key={m.id} variant="ghost" className="w-full justify-start"
+                    onClick={() => { update({ model: m.id }); setModelOpen(false); }}>
+                    {m.label}
+                  </Button>
+                ))}
                 <label>{t("Model ID")}<Input aria-label={t("AI model ID")} value={draft.model} onChange={e => update({ model: e.target.value })}
                   placeholder={t("Tool-capable model ID")} spellCheck={false} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); setModelOpen(false); } }} /></label>
                 <Button variant="secondary" onClick={() => setModelOpen(false)}>{t("Done")}</Button>
